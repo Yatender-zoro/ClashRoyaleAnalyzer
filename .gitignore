@@ -1,0 +1,14 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Video recordings and extracted frames
+data/recordings/
+data/frames/
+data/sampled_frames/
+
+# IDE
+.vscode/
+.idea/
