@@ -2,12 +2,16 @@
 venv/
 __pycache__/
 *.pyc
+
+# Environment
 .env
 
-# Video recordings and extracted frames
-data/recordings/
-data/frames/
-data/sampled_frames/
+# Dataset and recordings
+data/
+runs/
+
+# YOLO weights
+*.pt
 
 # IDE
 .vscode/

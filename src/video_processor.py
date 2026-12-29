@@ -1,6 +1,6 @@
 import cv2
 import os
-VIDEO_PATH = "data/recordings/gameplay.mp4"
+VIDEO_PATH = "data/recordings/game1.mp4"
 OUTPUT_DIR = "data/frames"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
