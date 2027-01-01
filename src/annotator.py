@@ -2,8 +2,8 @@
 import cv2
 import os
 
-IMAGE_PATH = "data/sampled_frames/frame_0025.jpg"
-LABEL_DIR = "data/labels"
+IMAGE_PATH = "data/downloaded_frames/frame_0009.jpg"
+LABEL_DIR = "data/downloaded_labels"
 
 os.makedirs(LABEL_DIR, exist_ok=True)
 

@@ -6,5 +6,6 @@ model.train(
     epochs=50,
     imgsz=640,
     batch=4,
-    device="cpu"
+    device="cpu",
+    name="tower_detection_v2"
 )

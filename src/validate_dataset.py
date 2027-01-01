@@ -1,54 +1,80 @@
+
 import os
 
-IMAGE_DIR = "data/sampled_frames"
-LABEL_DIR = "data/labels"
+BASE_DIR = "data/dataset"
 
-images = [
-    file for file in os.listdir(IMAGE_DIR)
-    if file.endswith(".jpg")
-]
+for split in ["train", "val"]:
 
-labels = [
-    file for file in os.listdir(LABEL_DIR)
-    if file.endswith(".txt")
-]
+    IMAGE_DIR = os.path.join(BASE_DIR, "images", split)
+    LABEL_DIR = os.path.join(BASE_DIR, "labels", split)
 
-print("Images:", len(images))
-print("Labels:", len(labels))
+    images = [
+        file for file in os.listdir(IMAGE_DIR)
+        if file.endswith(".jpg")
+    ]
 
-image_names = {
-    os.path.splitext(file)[0]
-    for file in images
-}
+    labels = [
+        file for file in os.listdir(LABEL_DIR)
+        if file.endswith(".txt")
+    ]
 
-label_names = {
-    os.path.splitext(file)[0]
-    for file in labels
-}
+    print(f"\n{split.upper()} DATASET")
+    print("Images:", len(images))
+    print("Labels:", len(labels))
 
-extra_labels = label_names - image_names
+    image_names = {
+        os.path.splitext(file)[0]
+        for file in images
+    }
 
-print("Extra labels:", extra_labels)
+    label_names = {
+        os.path.splitext(file)[0]
+        for file in labels
+    }
 
-invalid_labels = []
+    missing_labels = image_names - label_names
+    extra_labels = label_names - image_names
 
-for label in labels:
-    label_path = os.path.join(LABEL_DIR, label)
+    print("Missing labels:", missing_labels)
+    print("Extra labels:", extra_labels)
 
-    with open(label_path, "r") as file:
-        for line_number, line in enumerate(file, start=1):
-            values = line.strip().split()
-            class_id = values[0]
-            if int(class_id) not in [0, 1]:
-                invalid_labels.append((label, line_number, "Invalid class ID"))
-            if len(values) != 5:
-                invalid_labels.append((label, line_number, "Wrong number of values"))
-                continue
+    invalid_labels = []
 
-            class_id, cx, cy, width, height = map(float, values)
+    for label in labels:
+        label_path = os.path.join(LABEL_DIR, label)
 
-            if not (0 <= cx <= 1 and 0 <= cy <= 1 and
-                    0 <= width <= 1 and 0 <= height <= 1):
-                invalid_labels.append((label, line_number, "Coordinates out of range"))
+        with open(label_path, "r") as file:
+            for line_number, line in enumerate(file, start=1):
 
-print("Invalid annotations:", invalid_labels)
+                values = line.strip().split()
+
+                if len(values) != 5:
+                    invalid_labels.append(
+                        (label, line_number, "Wrong number of values")
+                    )
+                    continue
+
+                try:
+                    class_id, cx, cy, width, height = map(float, values)
+                except ValueError:
+                    invalid_labels.append(
+                        (label, line_number, "Non-numeric values")
+                    )
+                    continue
+
+                if class_id not in [0, 1]:
+                    invalid_labels.append(
+                        (label, line_number, "Invalid class ID")
+                    )
+
+                if not (
+                    0 <= cx <= 1 and
+                    0 <= cy <= 1 and
+                    0 < width <= 1 and
+                    0 < height <= 1
+                ):
+                    invalid_labels.append(
+                        (label, line_number, "Invalid coordinates")
+                    )
+
+    print("Invalid annotations:", invalid_labels)
